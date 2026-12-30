@@ -156,7 +156,13 @@ function vBuy(){const b=buy(),td=b.filter(p=>!p.ok),ok=b.filter(p=>p.ok).sort((x
  if(d.length)h+=`<section class="card"><p class="ct">Forse è finito</p>${d.map(x=>`<div class="rw"><button class="tk" data-a="tog" data-id="${x.p.id}"><span class="nm">${esc(x.p.n)}<small>Lo compri ogni ${Math.max(1,Math.round(x.e))==1?'giorno':Math.round(x.e)+' giorni'}, ${x.g==0?'preso oggi':x.g==1?'preso ieri':'ne sono passati '+x.g}</small></span><span class="ch ad">Lista</span></button></div>`).join('')}</section>`;
  if(f.length)h+=`<section class="card"><p class="ct">Compri spesso</p><div class="wr">${f.map(p=>`<button class="ch ad" data-a="tog" data-id="${p.id}">${esc(p.n)}</button>`).join('')}</div></section>`;
  return h}
-function vProd(){const p=prods(),n=p.filter(x=>x.on).length;return bar+`<div class="r2" style="align-items:center;margin-top:10px"><span class="mu" style="font-size:15px">${ED?'Tocca un prodotto per modificarlo':n?n+(n==1?' prodotto':' prodotti')+' in lista':'Nessun prodotto in lista'}</span><button class="ch${ED?' on':''}" data-a="edit" style="flex:none">${ED?'Fatto':'Modifica'}</button></div>`+cats().map(c=>{const v=p.filter(x=>cat(x.c).id==c.id);return v.length?`<section class="card" style="padding:8px 14px 14px"><div class="gh"><span class="ci" style="--k:${esc(c.col)}">${esc(c.e)}</span><b>${esc(c.n)}</b><small>${v.filter(x=>x.on).length||''}</small></div><div class="pg${ED?' ed':''}">${v.map(x=>`<button class="${x.on?'on':''}" data-a="${ED?'ped':'tog'}" data-id="${x.id}" aria-pressed="${!!x.on}">${esc(x.n)}</button>`).join('')}</div></section>`:''}).join('')+(n?`<button class="bt p" data-a="tab" data-t="lista">Vai alla lista (${n})</button>`:'')}
+function vProd(){const p=prods(),n=p.filter(x=>x.on).length;return bar+`<div class="r2" style="align-items:center;margin-top:10px"><span class="mu" style="font-size:15px">${ED?'Tocca un prodotto per modificarlo':n?n+(n==1?' prodotto':' prodotti')+' in lista':'Nessun prodotto in lista'}</span><button class="ch${ED?' on':''}" data-a="edit" style="flex:none">${ED?'Fatto':'Modifica'}</button></div>`+cats().map(c=>{const v=p.filter(x=>cat(x.c).id==c.id);return `<section class="card" style="padding:8px 14px 14px"><button class="gh" data-a="copen" data-id="${c.id}" aria-label="${esc(c.n)}: aggiungi o elimina prodotti"><span class="ci" style="--k:${esc(c.col)}">${esc(c.e)}</span><b>${esc(c.n)}</b><small>${v.filter(x=>x.on).length||''}</small><span class="mu" style="font-size:22px;line-height:1">›</span></button><div class="pg${ED?' ed':''}">${v.map(x=>`<button class="${x.on?'on':''}" data-a="${ED?'ped':'tog'}" data-id="${x.id}" aria-pressed="${!!x.on}">${esc(x.n)}</button>`).join('')}</div></section>`}).join('')+(n?`<button class="bt p" data-a="tab" data-t="lista">Vai alla lista (${n})</button>`:'')}
+/* pannello di una categoria: aggiungi ed elimina prodotti */
+let CO='';
+const clist=()=>prods().filter(x=>cat(x.c).id==CO).map(p=>`<div class="rw"><button class="tk" data-a="ped" data-id="${p.id}"><span class="nm">${esc(p.n)}${p.on?'<small>in lista</small>':''}</span></button><button class="mo" data-a="cdp" data-id="${p.id}" aria-label="Elimina ${esc(p.n)}" style="color:var(--co)">${ic('bin')}</button></div>`).join('')||'<p class="empty">Nessun prodotto: aggiungi il primo qui sopra.</p>';
+const cref=()=>{const e=$('#cl');if(e)e.innerHTML=clist()};
+const cund=()=>{const u=$('#ts').lastChild,f=u.onclick;u.onclick=()=>{f();cref()}};
+function cpanel(){const c=cat(CO);sheet(`<h2><span>${esc(c.e)} ${esc(c.n)}</span>${X}</h2><div class="qb" style="margin:0 0 10px"><input id="ca" placeholder="Nuovo prodotto" autocomplete="off" enterkeyhint="done" maxlength="200" aria-label="Aggiungi in ${esc(c.n)}"><button data-a="cadd" aria-label="Aggiungi">+</button></div><div id="cl">${clist()}</div>`)}
 function pform(){sheet(`<h2>${F.id?'Modifica prodotto':'Nuovo prodotto'}${X}</h2><input id="pn" data-f="n" value="${esc(F.n)}" placeholder="Nome, es. mozzarella" maxlength="60" autocomplete="off" aria-label="Nome">${catGrid(F.c)}<div class="r2"><div class="sp" style="flex:0 0 116px;justify-content:space-between;height:48px"><button data-a="fq" data-d="-1" aria-label="Meno">−</button><b>${F.q}</b><button data-a="fq" data-d="1" aria-label="Più">+</button></div><input data-f="nt" value="${esc(F.nt||'')}" placeholder="Nota, es. senza lattosio" autocomplete="off" aria-label="Nota"></div>${F.id?`<button class="bt p" data-a="psave">Salva</button><div class="r2">${F.on?'<button class="bt" data-a="poff">Togli dalla lista</button>':''}<button class="bt d" data-a="pdel">Elimina</button></div>`:'<button class="bt p" data-a="psave" data-on="1">Salva e metti in lista</button><button class="bt" data-a="psave">Salva soltanto</button>'}`)}
 /* aggiunge uno o più nomi: riusa il prodotto salvato se c'è già, "latte 2" imposta la quantità */
 function addN(txt){const L=txt.split(/[,\n]/).map(s=>s.trim()).filter(Boolean);if(!L.length)return 0;mut(L.length==1?cap(L[0])+' in lista':L.length+' prodotti in lista',()=>L.forEach(s=>{const m=s.match(/^(.*\S)\s+x?(\d{1,2})$/i),n=cap(m?m[1]:s),q=m?Math.max(1,+m[2]):0,e=prods().find(p=>norm(p.n)==norm(n));if(e)upd(e.id,{on:1,ok:0,q:q||(e.on?e.q:1)});else put({k:'p',n,c:guess(n),q:q||1,on:1,ok:0})}));return L.length}
@@ -172,8 +178,10 @@ function boot2(){const again=v=>{const i=$('#qa');i.value=v||'';i.focus();drawQ(
  fcat:b=>{keep();F.c=b.dataset.id;F.pc=1;pform()},fq:b=>{keep();F.q=Math.max(1,F.q+ +b.dataset.d);pform()},
  psave:b=>{keep();const n=cap(F.n.trim());if(!n)return toast('Scrivi il nome del prodotto');const e=prods().find(p=>norm(p.n)==norm(n)&&p.id!=F.id);if(e)return toast(e.n+' è già tra i prodotti');const o={n,c:F.id||F.pc?F.c:guess(n),q:F.q,nt:(F.nt||'').trim()};if(F.id)upd(F.id,o);else put({k:'p',on:b.dataset.on?1:0,ok:0,...o});closeSh();commit();toast((b.dataset.on?'In lista: ':'Salvato: ')+n)},
  poff:()=>{const id=F.id;closeSh();mut('Tolto dalla lista',()=>upd(id,{on:0,ok:0,q:1}))},pdel:()=>{const p=S.r[F.id];closeSh();mut('Eliminato: '+p.n,()=>del(p.id))},
+ copen:b=>{CO=b.dataset.id;cpanel()},cdp:b=>{const p=S.r[b.dataset.id];mut('Eliminato: '+p.n,()=>del(p.id));cund();cref()},
+ cadd:()=>{const i=$('#ca'),L=i.value.split(',').map(s=>cap(s.trim())).filter(Boolean),find=n=>prods().find(p=>norm(p.n)==norm(n));if(!L.length)return;const e=find(L[0]);if(L.length==1&&e&&e.c==CO)return toast(e.n+' c’è già');mut(L.length==1?(e?'Spostato qui: ':'Aggiunto: ')+L[0]:L.length+' prodotti aggiunti',()=>L.forEach(n=>{const o=find(n);if(!o)put({k:'p',n,c:CO,q:1,on:0,ok:0});else if(o.c!=CO)upd(o.id,{c:CO})}));cund();i.value='';i.focus();cref()},
  fab:()=>{F={k:'p',n:'',q:1,nt:'',c:(cats().find(c=>c.last)||cats()[0]).id};pform();$('#pn').focus()}});
- document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='qa'){e.preventDefault();A.qadd()}})}
+ document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='qa'){e.preventDefault();A.qadd()}else if(e.key=='Enter'&&e.target.id=='ca'){e.preventDefault();A.cadd()}})}
 
 /* ===== Base comune alle due app: dati, sincronizzazione, pannelli, impostazioni ===== */
 const SB={url:'https://nfrnhnoigpcqqwawzysj.supabase.co',key:'sb_publishable_Z_F-v5LkhwkgXU-nA7ONYw_4XdZyzFi',vapid:'BICIosu7JT1hb0uLM8GobdmU1BQDh-27VmshTagDRI2_yWe62EDeG2kUua5xyNQJBtCc1-7truFmjbbkPXJ86BE'};
@@ -342,4 +350,22 @@ function boot(){theme();store();render();
 
 boot2();boot();
 }
+</script>
+<style>
+/* barra sempre in fondo: scorre il riquadro interno, non la pagina (su iPhone la tastiera spostava la barra) */
+html,body{height:100dvh;min-height:0;overflow:hidden;overscroll-behavior:none}
+@media (display-mode:standalone){html,body{height:100vh}}
+body{position:relative}
+#scr{position:absolute;inset:0;overflow:hidden auto;overscroll-behavior-y:contain}
+nav,#fab,#ts,#sh,#dr{position:absolute}
+</style>
+<script>
+{const s=document.createElement('div'),h=document.getElementById('hd'),nat=window.scrollTo.bind(window),inp=()=>/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
+s.id='scr';h.before(s);s.append(h,document.getElementById('app'));
+window.scrollTo=(x,y)=>{s.scrollTop=(typeof x=='object'?x.top:y)||0};
+s.addEventListener('scroll',()=>h.classList.toggle('sc',s.scrollTop>8),{passive:true});
+/* chiude bene la tastiera prima che il pannello sparisca, poi rimette la pagina a posto */
+document.addEventListener('click',e=>{if(inp()&&e.target.closest('#sh [data-a]:not([data-a=cadd])'))document.activeElement.blur()},true);
+const fix=()=>[60,400].forEach(t=>setTimeout(()=>{if(!inp())nat(0,0)},t));
+document.addEventListener('focusout',fix);if(window.visualViewport)visualViewport.addEventListener('resize',fix)}
 </script></body></html>
